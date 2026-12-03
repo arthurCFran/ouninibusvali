@@ -6,6 +6,9 @@ export type Usuario = {
   nome: string
   email: string
   perfil: string
+  supervisor?: boolean
+  troca_senha_obrigatoria?: boolean
+  comprovante_valido_ate?: string | null
   status: string
   cpf?: string
   matricula_academica?: string | null
@@ -20,4 +23,4 @@ export type LoginResposta = {
 }
 
 export type DecisaoCadastro = 'aprovado' | 'rejeitado'
-export type Pagina = 'inicio' | 'estudantes'
+export type Pagina = 'inicio' | 'estudantes' | 'motoristas' | 'agentes' | 'rotas' | 'onibus' | 'viagens' | 'excecoes' | 'operacao' | 'avisos' | 'relatorios' | 'presencas' | 'conta'

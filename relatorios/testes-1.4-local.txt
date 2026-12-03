@@ -1,0 +1,30 @@
+........................................................................ [ 86%]
+...........                                                              [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.13.5-final-0 ________________
+
+Name                      Stmts   Miss  Cover
+---------------------------------------------
+routes/accounts.py          117     15    87%
+routes/auth.py               19      0   100%
+routes/city.py               24      0   100%
+routes/documents.py          28      6    79%
+routes/driver.py             82     14    83%
+routes/extras.py             96     34    65%
+routes/management.py        201     66    67%
+routes/notices.py            54      3    94%
+routes/operations.py        101     11    89%
+routes/schedules.py          34      5    85%
+routes/stops.py              65     10    85%
+routes/students.py            7      1    86%
+routes/transport.py          68     16    76%
+services/auth.py             44      2    95%
+services/documents.py        30      4    87%
+services/permissions.py      14      2    86%
+services/review.py           29      4    86%
+services/students.py         18     10    44%
+services/transport.py       133     13    90%
+---------------------------------------------
+TOTAL                      1164    216    81%
+Coverage XML written to file /mnt/data/ouni_v14_work/relatorios/cobertura-1.4-local.xml
+83 passed, 11 warnings in 4.13s

@@ -1,5 +1,6 @@
 // autenticarAgente(): valida credenciais e perfil administrativo.
 
+// Importações principais: ../types/usuario, ./api.
 import type { LoginResposta } from '../types/usuario'
 import { requisitar } from './api'
 

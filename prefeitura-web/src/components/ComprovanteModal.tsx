@@ -1,5 +1,6 @@
 // ComprovanteModal: visualiza o PDF temporário sem armazenar o JWT na URL.
 
+// Importações principais: ../types/usuario, react.
 import { useEffect } from 'react'
 import type { Usuario } from '../types/usuario'
 

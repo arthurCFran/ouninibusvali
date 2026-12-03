@@ -2,6 +2,7 @@
 // obterComprovante(): carrega PDF com autenticação JWT.
 // decidirCadastro(): aprova ou rejeita um estudante.
 
+// Importações principais: ../types/usuario, ./api.
 import type { DecisaoCadastro, Usuario } from '../types/usuario'
 import { detalheHttp, requisitar } from './api'
 
@@ -42,4 +43,14 @@ export async function decidirCadastro(token: string, alunoId: number, status: De
     body: JSON.stringify({ status }),
   })
   if (!resposta.ok) throw new Error(await detalheHttp(resposta, 'Não foi possível analisar o cadastro.'))
+}
+
+
+// listarPorStatus(): histórico de estudantes da prefeitura (sem CPF/senha).
+export async function listarPorStatus(token: string, status: 'aprovado' | 'rejeitado'): Promise<Usuario[]> {
+  const resposta = await requisitar(`/prefeitura/alunos?status=${status}`, {
+    headers: autenticar(token), cache: 'no-store',
+  })
+  if (!resposta.ok) throw new Error(await detalheHttp(resposta, 'Não foi possível consultar o histórico.'))
+  return resposta.json() as Promise<Usuario[]>
 }

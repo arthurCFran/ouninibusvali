@@ -1,0 +1,7 @@
+RELATÓRIOS 1.3 — AMBIENTE CONTROLADO
+
+XML gerado a partir de 64 testes Pytest em SQLite isolado, com shim TEMPORÁRIO
+para bcrypt, pois a biblioteca real não estava instalada neste ambiente.
+O shim não faz parte do ZIP e não é equivalente a autenticação real.
+Reexecute com dependências reais para obter evidências de segurança válidas.
+O test runner não acessou Render/Supabase/Vercel nem o APK instalado.

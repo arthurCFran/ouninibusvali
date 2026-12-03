@@ -1,5 +1,6 @@
 // Cabecalho: exibe a identidade do projeto e permite encerrar a sessão.
 
+// Importações principais: ../types/usuario.
 import type { Usuario } from '../types/usuario'
 
 type Props = { usuario: Usuario; onSair: () => void }

@@ -1,5 +1,6 @@
 // AlunoCard: apresenta dados acadêmicos e ações de análise do cadastro.
 
+// Importações principais: ../types/usuario.
 import type { Usuario, DecisaoCadastro } from '../types/usuario'
 
 type Props = {
@@ -18,7 +19,7 @@ export function AlunoCard({ aluno, carregandoPdf, analisandoId, carregandoAlunos
   return (
     <article className="aluno-card">
       <div className="aluno-topo">
-        <div><h2>{aluno.nome}</h2><p>{aluno.email}</p></div>
+        <div><h2>#{aluno.id} · {aluno.nome}</h2><p>{aluno.email}</p></div>
         <span className="status-pendente">Pendente</span>
       </div>
       <div className="dados-aluno">

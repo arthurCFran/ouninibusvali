@@ -1,79 +1,36 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
-
-# dependencies
 node_modules/
-
-# Expo
+**/node_modules/
 .expo/
-dist/
-web-build/
-expo-env.d.ts
-
-# Native
-.kotlin/
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-
-# Metro
-.metro-health-check*
-
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
-.DS_Store
-*.pem
-
-# local env files
-.env*.local
-
-# typescript
-*.tsbuildinfo
-
-# generated native folders
-/ios
-/android
-
-# Dependências e arquivos temporários
-node_modules/
-.expo/
-dist/
-web-build/
-.venv/
-venv/
-__pycache__/
-*.py[cod]
-*.log
-
-# Configurações locais e credenciais
 .env
 .env.*
 !.env.example
-*.pem
-*.key
-*.jks
-*.keystore
-
-# Documentos enviados e cópias de banco
-uploads/
-*.dump
-*.backup
-
-# Configurações locais do Android
-local.properties
-
-.venv/
-venv/
-__pycache__/
 *.pyc
+__pycache__/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+build/
+dist/
+*.tsbuildinfo
+.DS_Store
+node_modules/
+.venv/
+venv/
+.expo/
+__pycache__/
+.pytest_cache/
+dist/
+build/
+*.pyc
+*.log
 .env
 .env.*
 !.env.example
-node_modules/
-.expo/
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db

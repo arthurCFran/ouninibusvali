@@ -112,3 +112,84 @@ button:disabled { opacity: .55; cursor: not-allowed !important; }
   .usuario-cabecalho span { display: none; }
   .login-card { padding: 28px 22px; }
 }
+/* gestao-form: formulário administrativo de novas entidades. */
+/* gestao-lista: lista responsiva de registros e solicitações. */
+.gestao-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; padding: 26px; margin: 20px 0 32px; background: #1e1e22; border: 1px solid #34343a; border-radius: 16px; }
+.gestao-form h2 { grid-column: 1/-1; margin: 0; }
+.gestao-form label { display: flex; flex-direction: column; gap: 8px; color: #dedee3; font-weight: 600; font-size: 13px; }
+.gestao-form input,.gestao-form select { width:100%; min-width: 0; height: 44px; border-radius: 8px; border: 1px solid #45454d; background: #29292e; color: #fff; padding: 0 12px; font: inherit; }
+.gestao-form input:focus,.gestao-form select:focus { outline: 2px solid #ffcc00; }
+.salvar-gestao { background: #ffcc00; color: #151515; border: 0; padding: 12px 26px; border-radius: 9px; font-weight: 750; cursor: pointer; }
+.gestao-lista { display: grid; gap: 14px; }
+.gestao-item { padding: 24px; border: 1px solid #34343a; border-radius: 14px; background: #1e1e22; }
+.gestao-item h3 { color:#fff; margin:0 0 8px; font-size:17px; }
+.gestao-item p { margin: 4px 0; overflow-wrap:anywhere; }
+.gestao-item small { color: #ffcc00; }
+.gestao-acoes { display:flex; flex-wrap:wrap; gap:10px; margin-top:15px; }
+.gestao-acoes button { border-radius:8px; padding:10px 14px; border:1px solid #45454d; color:#fff; background:#29292e; cursor:pointer; }
+.gestao-acoes button:nth-child(2) { background:#1b3b25; border-color:#2c6b42; color:#8cf9aa; }
+.gestao-acoes button:nth-child(3) { background:#3d1b20; border-color:#7f303a; color:#ff9aa5; }
+@media(max-width:700px) { .gestao-form { grid-template-columns:1fr; } }
+/* indicadores: resumo de cadastros e viagens no dashboard. */
+.indicadores { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:25px 0; }
+.indicadores article { padding:20px; background:#1e1e22; border:1px solid #34343a; border-radius:12px; display:flex; flex-direction:column; gap:7px; }
+.indicadores strong { font-size:27px; color:#ffcc00; }
+.indicadores span { color:#a1a1aa; font-size:13px; }
+@media(max-width:700px) { .indicadores { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* ParadasEditor: editor do itinerário no painel da prefeitura. */
+.paradas-editor { margin: 24px 0; padding: 24px; border-radius: 18px; border: 1px solid #67551c; background: #1c1c20; }
+.paradas-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.paradas-topo h2 { margin: 8px 0; }
+.lista-paradas { display: grid; gap: 8px; margin: 18px 0 24px; }
+.parada-linha { display:flex; gap: 16px; align-items: center; padding: 14px 16px; border-radius: 12px; background:#29292e; border:1px solid #3c3c44; }
+.parada-linha > div:nth-child(2) { flex: 1; }
+.parada-linha strong { display:block; color:#f4f4f5; font-weight:800; margin-bottom:5px; }
+.parada-linha small { display:block; color:#adadb7; }
+.parada-numero { color:#111; background:#ffcc00; padding:10px; border-radius:10px; font-weight:900; }
+.paradas-form { margin-bottom:8px; }
+.gestao-nota { margin:10px 0 0; font-size:12px; }
+button:focus-visible { outline: 2px solid #ffcc00; outline-offset: 3px; }
+@media(max-width:700px){.parada-linha{flex-wrap:wrap}.paradas-editor{padding:15px}.paradas-topo{flex-wrap:wrap}}
+/* EstudantesPage: navegação por status, busca de alunos e estados de aprovação. */
+.filtros-alunos { display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 22px; }
+.filtros-alunos button { border:1px solid #464650;border-radius:10px;padding:11px 18px;
+  background:#29292e;color:#d4d4dc;font-weight:700;cursor:pointer; }
+.filtros-alunos .filtro-ativo { color:#151515;background:#ffcc00;border-color:#ffcc00; }
+.busca-alunos { display:flex;flex-direction:column;gap:8px;margin-bottom:23px;
+  font-size:13px;color:#c6c6cf;font-weight:700; }
+.busca-alunos input { max-width:480px;min-height:44px;border-radius:9px;border:1px solid #45454d;
+  background:#29292e;color:#fff;padding:10px 14px;font:inherit; }
+.status-aprovado,.status-rejeitado { padding:8px 14px;border-radius:20px;font-size:12px;font-weight:800; }
+.status-aprovado {color:#3ce28b;background:#153926;}
+.status-rejeitado {color:#ff808b;background:#451e27;}
+
+/* GradeEditor: tabela de 7 dias x 2 turnos; estilo escuro do protótipo de UX. */
+.grade-editor {margin:26px 0;padding:24px;border-radius:18px;border:1px solid #505055;background:#1c1c20}
+.grade-editor-topo {display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.grade-editor-topo p,.grade-observacao {color:#a8a8b2;font-size:13px}
+.grade-tabela {display:grid;gap:7px;margin:18px 0}
+.grade-linha {display:grid;grid-template-columns:1.15fr 1fr 1fr;align-items:center;gap:9px}
+.grade-linha>strong {color:#efeff5;font-size:13px}
+.grade-cabecalho {padding:7px 10px}
+.grade-linha:not(.grade-cabecalho) {padding:10px;border:1px solid #34343a;border-radius:9px;background:#25252a}
+.grade-linha label {display:flex;align-items:center;gap:7px;color:#a8a8b2;font-size:12px;cursor:pointer}
+.grade-linha label.grade-marcado {color:#ffcc00}
+.grade-linha input {accent-color:#ffcc00}
+.botao-grade {background:#ffcc00;color:#101015;border:0;border-radius:8px;padding:11px 16px;font-weight:800;cursor:pointer}
+@media (max-width:600px){.grade-editor{padding:15px}.grade-linha{grid-template-columns:1fr 1fr 1fr;gap:5px}.grade-linha label span{display:none}.grade-editor-topo{flex-direction:column}}
+
+/* form-grade: organiza filtros de período e cadastro recorrente. */
+.form-grade { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
+.grupo-dias { border:1px solid #45454d; border-radius:12px; padding:15px; color:#ddd; }
+.grupo-dias>div { display:flex; flex-wrap:wrap; gap:13px; }
+.grupo-dias label { display:inline-flex; flex-direction:row; align-items:center; gap:5px; }
+.grupo-dias input { width:16px; height:16px; accent-color:#ffcc00; }
+.gestao-form textarea { background:#29292e; color:#fff; border:1px solid #45454d; border-radius:9px; padding:12px; resize:vertical; }
+.relatorio-tabela { overflow-x:auto; margin-top:20px; border:1px solid #34343a; border-radius:12px; }
+.relatorio-tabela table { border-collapse:collapse; width:100%; color:#fff; }
+.relatorio-tabela th,.relatorio-tabela td { text-align:left; padding:12px; border-bottom:1px solid #34343a; white-space:nowrap; }
+.relatorio-tabela th { background:#28282e; color:#ffcc00; }
+.codigo-recuperacao { overflow-wrap:anywhere; white-space:pre-wrap; color:#fff; }
+
+.botao-ajuda {background:none;border:none;color:#ffcc00;margin-top:12px;cursor:pointer;font-size:13px;}

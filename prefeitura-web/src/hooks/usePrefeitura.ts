@@ -2,6 +2,7 @@
 // visualizarComprovante(): mantém a URL temporária do PDF apenas durante a visualização.
 // analisarAluno(): exige documento aberto antes de enviar a decisão.
 
+// Importações principais: ../types/usuario, ../services/authService, ../services/estudantesService, ../services/api.
 import { useEffect, useState } from 'react'
 import type { DecisaoCadastro, Pagina, Usuario } from '../types/usuario'
 import { autenticarAgente } from '../services/authService'
