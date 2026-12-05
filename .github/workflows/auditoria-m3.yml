@@ -1,0 +1,42 @@
+name: Auditoria M3 - testes isolados e cobertura
+on:
+  push:
+    branches: [audit/m3-validacao]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias reais (inclusive bcrypt)
+        working-directory: backend
+        run: python -m pip install -r requirements-test.txt
+      - name: Executar testes com cobertura de branches
+        working-directory: backend
+        env:
+          DATABASE_URL: sqlite+pysqlite:///:memory:
+          JWT_SECRET: chave-exclusiva-para-testes-nunca-em-producao
+        run: |
+          python -m coverage run --branch --source=routes,services -m pytest -q tests --junitxml=../m3-pytest.xml
+          python -m coverage report -m | tee ../m3-cobertura-resumo.txt
+          python -m coverage report --fail-under=60
+          python -m coverage xml -o ../m3-cobertura.xml
+          python -m coverage html -d ../m3-cobertura-html
+      - name: Publicar evidencias automatizadas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: M3-Pytest-Cobertura-real-bcrypt
+          path: |
+            m3-pytest.xml
+            m3-cobertura-resumo.txt
+            m3-cobertura.xml
+            m3-cobertura-html/
+          if-no-files-found: warn
+          retention-days: 14
