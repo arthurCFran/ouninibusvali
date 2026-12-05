@@ -5,15 +5,15 @@
 import { useState } from 'react'
 import { apiGestao } from '../services/gestaoService'
 import { descricaoErro } from '../services/api'
+import { dataCivilPrefeitura } from '../utils/dataCivilPrefeitura'
 import { exportarRelatorioCSV } from '../services/exportarRelatorio'
 
 type Linha = { viagem_id: number; data: string; turno: string; status: string; capacidade: number; reservas: number; embarques: number; faltas: number; cancelamentos_alunos: number }
 type Resumo = { inicio: string; fim: string; viagens: number; canceladas: number; concluidas: number;
   reservas: number; embarques: number; faltas: number; cancelamentos_alunos: number; itens: Linha[] }
-const hoje = () => new Date().toISOString().slice(0,10)
 export function RelatoriosPage({ token, onVoltar }: { token: string; onVoltar: () => void }) {
-  const [inicio, setInicio] = useState(hoje())
-  const [fim, setFim] = useState(hoje())
+  const [inicio, setInicio] = useState(dataCivilPrefeitura)
+  const [fim, setFim] = useState(dataCivilPrefeitura)
   const [resumo, setResumo] = useState<Resumo | null>(null)
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)

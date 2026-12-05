@@ -7,17 +7,9 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { apiGestao, type Funcionario, type Onibus, type Rota, type Viagem } from '../services/gestaoService'
 import { descricaoErro } from '../services/api'
+import { dataCivilPrefeitura } from '../utils/dataCivilPrefeitura'
 
 const dias = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom']
-// hoje(): usa a data civil da prefeitura, não a data UTC do navegador.
-const hoje = () => {
-  const partes = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(new Date())
-  const valor = (tipo: string) => partes.find(p => p.type === tipo)?.value ?? ''
-  return `${valor('year')}-${valor('month')}-${valor('day')}`
-}
-
 type Props = { token: string; onVoltar: () => void }
 export function OperacaoPage({ token, onVoltar }: Props) {
   const [rotas, setRotas] = useState<Rota[]>([])
@@ -29,8 +21,8 @@ export function OperacaoPage({ token, onVoltar }: Props) {
   const [motoristaId, setMotoristaId] = useState('')
   const [turno, setTurno] = useState<'matutino' | 'noturno'>('matutino')
   const [capacidade, setCapacidade] = useState('40')
-  const [inicio, setInicio] = useState(hoje())
-  const [fim, setFim] = useState(hoje())
+  const [inicio, setInicio] = useState(dataCivilPrefeitura)
+  const [fim, setFim] = useState(dataCivilPrefeitura)
   const [horario, setHorario] = useState('06:30')
   const [diasSelecionados, setDiasSelecionados] = useState<number[]>([0,1,2,3,4])
   const [erro, setErro] = useState('')

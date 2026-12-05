@@ -203,6 +203,7 @@ class RecuperacaoAcesso(Base):
     usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="CASCADE"), index=True)
     gerado_por: Mapped[int] = mapped_column(ForeignKey("usuarios.id", ondelete="RESTRICT"))
     codigo_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    tentativas_invalidas: Mapped[int] = mapped_column(default=0, server_default="0")
     expira_em: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     utilizado_em: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 

@@ -38,7 +38,7 @@ export function LoginScreen({ carregando, onEntrar, onCriarConta }: Props) {
     }
     setRecuperacaoOcupada(true);
     try {
-      await recuperarSenha(codigo.trim(), novaSenha);
+      await recuperarSenha(email.trim(), codigo, novaSenha);
       setCodigo(''); setNovaSenha(''); setConfirmacao(''); setRecuperando(false);
       Alert.alert('Senha redefinida', 'Faça login com a nova senha.');
     } catch (e) { Alert.alert('Código recusado', e instanceof Error ? e.message : 'Tente novamente.'); }
@@ -65,13 +65,17 @@ export function LoginScreen({ carregando, onEntrar, onCriarConta }: Props) {
         </View>
         {recuperando ? <>
           <Text style={estilos.description}>Solicite presencialmente um código à prefeitura após confirmar sua identidade.</Text>
-          <Campo rotulo="Código temporário" value={codigo} onChangeText={setCodigo}
-            autoCapitalize="none" placeholder="Código fornecido pela prefeitura" editable={!recuperacaoOcupada}/>
+          <Campo rotulo="E-mail da conta" value={email} onChangeText={setEmail}
+            keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email"
+            editable={!recuperacaoOcupada}/>
+          <Campo rotulo="Código de 6 dígitos" value={codigo}
+            onChangeText={valor => setCodigo(valor.replace(/[^0-9]/g, ''))}
+            keyboardType="number-pad" autoComplete="one-time-code" maxLength={6} editable={!recuperacaoOcupada}/>
           <Campo rotulo="Nova senha" value={novaSenha} onChangeText={setNovaSenha}
             secureTextEntry autoCapitalize="none" editable={!recuperacaoOcupada}/>
           <Campo rotulo="Confirme a nova senha" value={confirmacao} onChangeText={setConfirmacao}
             secureTextEntry autoCapitalize="none" editable={!recuperacaoOcupada}/>
-          <Botao texto={recuperacaoOcupada?'Aguarde...':'Redefinir senha'} disabled={recuperacaoOcupada || !codigo.trim()}
+          <Botao texto={recuperacaoOcupada?'Aguarde...':'Redefinir senha'} disabled={recuperacaoOcupada || !email.trim() || codigo.length !== 6}
             onPress={() => void finalizarRecuperacao()}/>
           <Botao texto="Voltar ao login" secundario onPress={() => setRecuperando(false)}/>
         </> : <>
