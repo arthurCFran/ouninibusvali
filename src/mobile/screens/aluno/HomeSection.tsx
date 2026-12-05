@@ -20,16 +20,20 @@ export function HomeSection({ nome, viagens, reservas, ocupado, grade, excecoes,
     <Text style={ui.legenda}>ÁREA DO ESTUDANTE</Text>
     <Text style={[ui.titulo, { marginTop: 8 }]}>Olá, {nome.split(' ')[0]}!</Text>
     <Text style={ui.subtitulo}>Sua próxima viagem começa aqui.</Text>
-    {destaque ? <View style={[ui.card, { backgroundColor: cores.amarelo, borderColor: cores.amarelo, padding: 20 }]}>
-      <View style={ui.linha}><Text style={{ color: '#2b260d', fontWeight: '800', fontSize: 11 }}>PRÓXIMA VIAGEM</Text>
-        <Text style={{ color: '#29220a', fontWeight: '800', fontSize: 11 }}>{destaque.vagas_disponiveis} VAGAS</Text></View>
-      <Text style={{ color: '#111', fontWeight: '900', fontSize: 28, marginTop: 13 }}>
+    {destaque ? <View style={[ui.card, { backgroundColor: '#1A2A40', borderColor: '#355477', padding: 22 }]}>
+      <View style={ui.linha}><Text style={{ color: cores.azul, fontWeight: '800', letterSpacing: 1, fontSize: 10 }}>PRÓXIMA VIAGEM</Text>
+        <View style={{ backgroundColor: '#30445D', borderRadius: 9, paddingHorizontal: 10, paddingVertical: 6 }}>
+          <Text style={{ color: cores.cinzaClaro, fontWeight: '800', fontSize: 10 }}>{destaque.vagas_disponiveis} VAGAS</Text>
+        </View></View>
+      <Text style={{ color: cores.amarelo, fontWeight: '900', fontSize: 39, lineHeight: 47, marginTop: 12, letterSpacing: -1 }}>
         {horaMunicipal(destaque.partida)}</Text>
-      <Text style={{ color: '#18150a', fontWeight: '700', fontSize: 17 }}>{destaque.rota_nome}</Text>
-      <Text style={{ color: '#4a3d13', fontSize: 12, marginTop: 7 }}>
+      <Text style={{ color: cores.texto, fontWeight: '800', fontSize: 18, lineHeight: 26 }}>{destaque.rota_nome}</Text>
+      <Text style={{ color: cores.cinzaClaro, fontSize: 12, marginTop: 8 }}>
         {new Date(destaque.partida).toLocaleDateString('pt-BR',{day:'2-digit',month:'long',weekday:'long',timeZone:'America/Sao_Paulo'})}</Text>
-      <Pressable accessibilityRole="button" onPress={() => verPercurso(destaque)} style={{ backgroundColor: '#121212', borderRadius: 10, padding: 12, alignItems:'center', marginTop: 16 }}>
-        <Text style={{ color: '#ffdb45', fontWeight: '800' }}>Acompanhar rota  ↗</Text>
+      <Pressable accessibilityRole="button" onPress={() => verPercurso(destaque)} style={{
+        backgroundColor: cores.amarelo, borderRadius: 12, minHeight: 46, padding: 12, alignItems:'center', justifyContent: 'center', marginTop: 19,
+      }}>
+        <Text style={{ color: '#17202E', fontWeight: '800', fontSize: 13 }}>Acompanhar percurso  ↗</Text>
       </Pressable>
     </View> : <Vazio titulo="Sem viagens programadas" detalhe="A prefeitura ainda não cadastrou próximas partidas."/>}
     <View style={{ flexDirection: 'row', gap: 12, marginTop: 8 }}>
