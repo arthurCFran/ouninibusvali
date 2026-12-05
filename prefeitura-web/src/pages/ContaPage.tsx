@@ -44,13 +44,13 @@ export function ContaPage({ token, onVoltar, onSenhaAlterada, obrigatoria = fals
       <label>Nova senha<input type="password" required minLength={8} maxLength={72} value={nova} onChange={e => setNova(e.target.value)} autoComplete="new-password"/></label>
       <button className="salvar-gestao" disabled={ocupado}>{ocupado ? 'Aguarde...' : 'Alterar senha e sair'}</button>
     </form>
-    {!obrigatoria && <section className="gestao-form">
+    {!obrigatoria && <section className="gestao-form recuperacao-assistida">
       <h2>Recuperação assistida</h2>
-      <p>Identifique o titular presencialmente. O código vale 20 minutos e só pode ser utilizado uma vez.</p>
+      <p>Identifique o titular presencialmente. O código de 6 dígitos vale por 20 minutos e só pode ser usado uma vez.</p>
       <label>Número do cadastro do usuário<input type="number" min="1" value={usuarioId} onChange={e => setUsuarioId(e.target.value)}/></label>
       <button className="salvar-gestao" type="button" disabled={ocupado || !usuarioId} onClick={() => void gerarCodigo()}>Gerar código de recuperação</button>
-      {codigo && <div className="alerta sucesso"><strong>Exiba apenas ao titular:</strong><pre className="codigo-recuperacao">{codigo}</pre>
-        <button type="button" onClick={() => setCodigo('')}>Apagar da tela</button></div>}
+      {codigo && <div className="alerta sucesso"><strong>Exiba apenas ao titular:</strong><p className="codigo-recuperacao">{codigo}</p>
+        <button type="button" className="botao-atualizar" onClick={() => setCodigo('')}>Apagar da tela</button></div>}
     </section>}
   </>
 }
