@@ -33,6 +33,8 @@ jobs:
           java-version: '17'
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
       - name: Instalar dependencias exatas
         run: npm ci --no-audit --no-fund
       - name: Conferir TypeScript
