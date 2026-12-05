@@ -1,0 +1,78 @@
+name: PR1 - Recuperacao de senha / validacao
+on:
+  push:
+    branches: [fix/fuso-data-relatorio-transporte]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: m3test
+          POSTGRES_PASSWORD: m3test
+          POSTGRES_DB: m3test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U m3test -d m3test"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Dependencias Python
+        run: python -m pip install -r backend/requirements-test.txt
+      - name: Testes backend (bcrypt real, SQLite isolado)
+        working-directory: backend
+        env:
+          DATABASE_URL: 'sqlite+pysqlite:///:memory:'
+          JWT_SECRET: apenas-ci-chaves-de-teste
+        run: |
+          python -m coverage run --branch --source=routes,services -m pytest -q tests --junitxml=../pr1-pytest.xml
+          python -m coverage report --fail-under=60
+          python -m coverage xml -o ../pr1-coverage.xml
+      - name: Migracao idempotente em PostgreSQL temporario
+        env:
+          TEST_PG_URL: 'postgresql://m3test:m3test@127.0.0.1:5432/m3test'
+        run: |
+          python - <<'PY'
+          import os, psycopg
+          from pathlib import Path
+          sql=Path('backend/migracoes_recuperacao_6_digitos.sql').read_text(encoding='utf-8')
+          with psycopg.connect(os.environ['TEST_PG_URL'],autocommit=True) as con:
+              con.execute('CREATE TABLE public.recuperacoes_acesso (id integer primary key, codigo_hash varchar(64) not null)')
+              con.execute("INSERT INTO public.recuperacoes_acesso (id,codigo_hash) VALUES (1,'registro-antigo')")
+              con.execute(sql)
+              con.execute(sql)
+              row=con.execute('SELECT tentativas_invalidas,codigo_hash FROM public.recuperacoes_acesso WHERE id=1').fetchone()
+              assert row==(0,'registro-antigo'),row
+          print("Migracao idempotente; registros anteriores preservados")
+          PY
+      - name: Dependencias Android e typecheck
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+      - name: Build painel Vite
+        run: |
+          npm ci --prefix prefeitura-web --no-audit --no-fund
+          npm run build --prefix prefeitura-web
+      - name: Arquivos de teste
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: PR1-resultados-testes
+          path: |
+            pr1-pytest.xml
+            pr1-coverage.xml
+          if-no-files-found: warn
+          retention-days: 14

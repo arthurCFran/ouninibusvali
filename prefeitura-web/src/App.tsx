@@ -15,6 +15,7 @@ import { RelatoriosPage } from './pages/RelatoriosPage'
 import { PresencasPage } from './pages/PresencasPage'
 import { ContaPage } from './pages/ContaPage'
 import './styles/App.css'
+import './styles/polish.css'
 
 function App() {
   const controller = usePrefeitura()

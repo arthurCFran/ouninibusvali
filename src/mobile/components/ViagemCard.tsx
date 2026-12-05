@@ -27,11 +27,11 @@ export function ViagemCard({ viagem, reservada = false, emOperacao = false, grad
     <View style={ui.linha}><Text style={ui.legenda}>{canceladaPeloAluno ? 'HISTÓRICO DE CANCELAMENTO' : reservada ? 'SUA VAGA' : 'PRÓXIMA SAÍDA'}</Text>
       <Etiqueta texto={canceladaPeloAluno ? 'VOCÊ CANCELOU' : viagem.status === 'cancelada' ? 'CANCELADA' : reservada ? 'CONFIRMADO' : viagem.status === 'concluida' ? 'FINALIZADA' : !livre ? 'LOTADO' : 'DISPONÍVEL'}
         tom={canceladaPeloAluno || viagem.status === 'cancelada' ? 'vermelho' : reservada ? 'verde' : !livre ? 'vermelho' : 'amarelo'}/></View>
-    <Text style={[ui.valor, { fontSize: 18, marginTop: 12 }]}>{viagem.rota_nome}</Text>
+    <Text style={[ui.valor, { fontSize: 19, marginTop: 13, letterSpacing: -0.25 }]}>{viagem.rota_nome}</Text>
     {viagem.status === 'cancelada' && <Text style={[ui.subtitulo,{color:cores.vermelho}]}>
       Viagem cancelada: {viagem.motivo_cancelamento || 'Consulte os avisos da prefeitura.'}</Text>}
     <Text style={ui.subtitulo}>{viagem.origem} → {viagem.destino}</Text>
-    <View style={[ui.linha, { marginTop: 12 }]}><Text style={{ color: cores.amarelo, fontSize: 24, fontWeight: '900' }}>
+    <View style={[ui.linha, { marginTop: 12 }]}><Text style={{ color: cores.amarelo, fontSize: 28, fontWeight: '900', letterSpacing: -0.7 }}>
       {horaMunicipal(viagem.partida)}
     </Text><Text style={ui.pequeno}>{dataViagem(viagem.partida)}</Text></View>
     <MedidorVagas ocupacao={viagem.ocupacao} capacidade={viagem.capacidade}/>

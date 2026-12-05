@@ -53,12 +53,12 @@ export function LoginScreen({ carregando, onEntrar, onCriarConta }: Props) {
       <View style={estilos.form}>
         <Text style={estilos.title}>Bem-vindo</Text>
         <Text style={estilos.description}>Entre para acessar seu transporte universitário.</Text>
-        <View style={{ flexDirection:'row', backgroundColor: '#27272b', borderRadius: 11,
-          padding:4, marginBottom: 27 }}>
+        <View style={{ flexDirection:'row', backgroundColor: cores.superficie2, borderRadius: 14,
+          padding:5, marginBottom: 27, borderWidth: 1, borderColor: cores.bordaSuave }}>
           {(['aluno','motorista'] as const).map(tipo => <Pressable key={tipo}
             accessibilityRole="tab" accessibilityState={{selected: perfil === tipo}}
             onPress={() => setPerfil(tipo)} style={{ flex:1,alignItems:'center',paddingVertical:12,
-              backgroundColor:perfil===tipo?cores.amarelo:'transparent',borderRadius:9 }}>
+              backgroundColor:perfil===tipo?cores.amarelo:'transparent',borderRadius:10 }}>
             <Text style={{ fontWeight:'800',fontSize:13,color:perfil===tipo?'#151515':cores.cinza }}>
               {tipo === 'aluno' ? 'Estudante' : 'Motorista'}</Text>
           </Pressable>)}

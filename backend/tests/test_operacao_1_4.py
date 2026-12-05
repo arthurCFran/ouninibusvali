@@ -224,6 +224,23 @@ def test_codigo_numerico_exige_email_da_conta(contexto, monkeypatch):
         email=aluno.email, codigo=r['codigo'], nova_senha='NovaSenha123'))
 
 
+def test_recuperacao_legada_continua_valida(contexto):
+    """Códigos antigos ainda ativos seguem válidos durante a transição."""
+    import hashlib
+    from datetime import datetime, timedelta, timezone
+    legado = "codigoLegadoDeTeste1234567890123456789012345"
+    with Session(contexto['engine']) as sessao:
+        sessao.add(RecuperacaoAcesso(
+            usuario_id=contexto['student'].id,
+            gerado_por=contexto['admin'].id,
+            codigo_hash=hashlib.sha256(legado.encode()).hexdigest(),
+            expira_em=datetime.now(timezone.utc) + timedelta(minutes=15)))
+        sessao.commit()
+    accounts.recuperar_senha(RecuperarSenhaEntrada(
+        codigo=legado, nova_senha="SenhaNovaLegada123"))
+    autenticar_usuario(contexto['student'].email, "SenhaNovaLegada123")
+
+
 def test_recuperacao_funcionario_exige_supervisor(contexto):
     with pytest.raises(HTTPException) as exc:
         accounts.solicitar_recuperacao(contexto['driver'].id,contexto['agent'])
