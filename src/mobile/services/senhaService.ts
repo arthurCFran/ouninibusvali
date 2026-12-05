@@ -15,5 +15,5 @@ async function executar(caminho: string, dados: object, token?: string): Promise
 export const alterarSenha = (token: string, senhaAtual: string, novaSenha: string) =>
   executar('/auth/alterar-senha', { senha_atual: senhaAtual, nova_senha: novaSenha }, token);
 
-export const recuperarSenha = (codigo: string, novaSenha: string) =>
-  executar('/auth/recuperar-senha', { codigo, nova_senha: novaSenha });
+export const recuperarSenha = (email: string, codigo: string, novaSenha: string) =>
+  executar('/auth/recuperar-senha', { email, codigo, nova_senha: novaSenha });
