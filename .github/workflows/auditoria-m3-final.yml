@@ -1,0 +1,40 @@
+name: Auditoria final M3 - jornadas seguranca e metricas locais
+on:
+  push:
+    branches: [audit/m3-entrega]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Instalar dependencias reais
+        working-directory: backend
+        run: python -m pip install -r requirements-test.txt
+      - name: Validar jornadas e seguranca
+        working-directory: backend
+        env:
+          DATABASE_URL: 'sqlite+pysqlite:///:memory:'
+          JWT_SECRET: teste-m3-isolado-e-sem-dados-reais
+        run: python -m pytest -q tests/test_m3_complementares.py --junitxml=../m3-complementares-junit.xml
+      - name: Medir desempenho e carga em ASGI isolado
+        working-directory: backend
+        run: python tests/benchmark_m3.py
+      - name: Publicar evidencias
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: M3-Validacoes-Complementares
+          path: |
+            m3-complementares-junit.xml
+            m3-performance.csv
+            m3-carga.csv
+            m3-metricas.json
+          if-no-files-found: warn
+          retention-days: 14
