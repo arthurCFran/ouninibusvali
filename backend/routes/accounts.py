@@ -4,6 +4,8 @@
 # Origens: models.Usuario/RecuperacaoAcesso e services.auth. Nunca registra códigos em logs.
 
 import hashlib
+import hmac
+import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
@@ -22,6 +24,9 @@ from services.permissions import exigir_agente
 
 router = APIRouter(tags=["Contas"])
 
+LIMITE_TENTATIVAS_RECUPERACAO = 5
+PREFIXO_CODIGO_NUMERICO = "v2$"
+
 class EditarFuncionarioEntrada(BaseModel):
     nome: str | None = Field(default=None, min_length=3, max_length=150)
     email: EmailStr | None = None
@@ -39,7 +44,8 @@ class TrocarSenhaEntrada(BaseModel):
     nova_senha: str = Field(min_length=8, max_length=72)
 
 class RecuperarSenhaEntrada(BaseModel):
-    codigo: str = Field(min_length=32, max_length=128)
+    codigo: str = Field(pattern=r"^([0-9]{6}|[A-Za-z0-9_-]{32,128})$")
+    email: EmailStr | None = None
     nova_senha: str = Field(min_length=8, max_length=72)
 
 
@@ -109,16 +115,22 @@ def alterar_senha(dados: TrocarSenhaEntrada,
         sessao.commit()
         return {"mensagem": "Senha alterada. Entre novamente com a nova senha."}
 
+def hash_codigo_numerico(codigo: str, usuario_id: int, sal: str) -> str:
+    mensagem = f"recuperacao:{usuario_id}:{sal}:{codigo}".encode()
+    resumo = hmac.new(os.environ["JWT_SECRET"].encode(), mensagem, "sha256").hexdigest()
+    return f"{PREFIXO_CODIGO_NUMERICO}{sal}{resumo[:45]}"
+
+
 @router.post("/prefeitura/usuarios/{usuario_id}/codigo-recuperacao")
 def solicitar_recuperacao(usuario_id: int, agente: UsuarioResposta = Depends(exigir_agente)):
     """Agente verifica identidade fora do sistema; código retornado apenas uma vez."""
     with Session(engine) as sessao:
-        usuario = sessao.get(Usuario, usuario_id)
+        usuario = sessao.scalar(select(Usuario).where(Usuario.id == usuario_id).with_for_update())
         if usuario is None:
             raise HTTPException(status_code=404, detail="Usuário não encontrado.")
         if usuario.perfil != "aluno" and not agente.supervisor:
             raise HTTPException(status_code=403, detail="Recuperação de funcionários exige supervisor.")
-        codigo = secrets.token_urlsafe(32)
+        codigo = f"{secrets.randbelow(1_000_000):06d}"
         agora = datetime.now(timezone.utc)
         anteriores = sessao.scalars(select(RecuperacaoAcesso).where(
             RecuperacaoAcesso.usuario_id == usuario_id,
@@ -126,7 +138,7 @@ def solicitar_recuperacao(usuario_id: int, agente: UsuarioResposta = Depends(exi
         for anterior in anteriores:
             anterior.utilizado_em = agora
         sessao.add(RecuperacaoAcesso(usuario_id=usuario_id, gerado_por=agente.id,
-            codigo_hash=hashlib.sha256(codigo.encode()).hexdigest(),
+            codigo_hash=hash_codigo_numerico(codigo, usuario_id, secrets.token_hex(8)),
             expira_em=agora + timedelta(minutes=20)))
         sessao.commit()
         return {"codigo": codigo, "expira_em": (agora + timedelta(minutes=20)).isoformat(),
@@ -135,17 +147,51 @@ def solicitar_recuperacao(usuario_id: int, agente: UsuarioResposta = Depends(exi
 @router.post("/auth/recuperar-senha")
 def recuperar_senha(dados: RecuperarSenhaEntrada):
     senha_valida(dados.nova_senha)
-    codigo_hash = hashlib.sha256(dados.codigo.encode()).hexdigest()
+    numerico = len(dados.codigo) == 6
+    erro = HTTPException(status_code=400, detail="Código inválido ou expirado.")
     with Session(engine) as sessao:
-        recuperacao = sessao.scalar(select(RecuperacaoAcesso).where(
-            RecuperacaoAcesso.codigo_hash == codigo_hash).with_for_update())
-        agora = datetime.now(timezone.utc)
-        if (recuperacao is None or recuperacao.utilizado_em is not None or
-            (recuperacao.expira_em.replace(tzinfo=timezone.utc) if recuperacao.expira_em.tzinfo is None else recuperacao.expira_em) <= agora):
-            raise HTTPException(status_code=400, detail="Código inválido ou expirado.")
-        usuario = sessao.get(Usuario, recuperacao.usuario_id)
+        consulta_usuario = select(Usuario)
+        if numerico:
+            if dados.email is None:
+                raise erro
+            consulta_usuario = consulta_usuario.where(Usuario.email == dados.email.lower())
+        else:
+            codigo_legado = hashlib.sha256(dados.codigo.encode()).hexdigest()
+            consulta_usuario = consulta_usuario.where(Usuario.id == select(
+                RecuperacaoAcesso.usuario_id
+            ).where(RecuperacaoAcesso.codigo_hash == codigo_legado).scalar_subquery())
+
+        usuario = sessao.scalar(consulta_usuario.with_for_update())
         if usuario is None:
-            raise HTTPException(status_code=400, detail="Código inválido ou expirado.")
+            raise erro
+        recuperacao = sessao.scalar(select(RecuperacaoAcesso).where(
+            RecuperacaoAcesso.usuario_id == usuario.id,
+            RecuperacaoAcesso.utilizado_em.is_(None),
+        ).order_by(RecuperacaoAcesso.id.desc()).limit(1))
+        agora = datetime.now(timezone.utc)
+        if recuperacao is None:
+            raise erro
+        expira_em = recuperacao.expira_em
+        if expira_em.tzinfo is None:
+            expira_em = expira_em.replace(tzinfo=timezone.utc)
+        if expira_em <= agora:
+            raise erro
+
+        hash_salvo = recuperacao.codigo_hash
+        if numerico:
+            if not hash_salvo.startswith(PREFIXO_CODIGO_NUMERICO):
+                raise erro
+            sal = hash_salvo[len(PREFIXO_CODIGO_NUMERICO):len(PREFIXO_CODIGO_NUMERICO) + 16]
+            esperado = hash_codigo_numerico(dados.codigo, usuario.id, sal)
+            if not hmac.compare_digest(hash_salvo, esperado):
+                recuperacao.tentativas_invalidas += 1
+                if recuperacao.tentativas_invalidas >= LIMITE_TENTATIVAS_RECUPERACAO:
+                    recuperacao.utilizado_em = agora
+                sessao.commit()
+                raise erro
+        elif not hmac.compare_digest(hash_salvo, codigo_legado):
+            raise erro
+
         usuario.senha_hash = gerar_hash_senha(dados.nova_senha)
         usuario.sessao_versao += 1
         usuario.troca_senha_obrigatoria = False
