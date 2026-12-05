@@ -173,16 +173,55 @@ def test_relatorio_agrega_viagem_cancelada(contexto):
     assert x['canceladas']==1 and x['viagens']==1
 
 
-def test_recuperacao_codigo_unico_e_renova_credenciais(contexto):
-    r=accounts.solicitar_recuperacao(contexto['student'].id,contexto['admin'])
-    assert len(r['codigo'])>32 and 'senha' not in r
+def test_recuperacao_codigo_unico_e_renova_credenciais(contexto, monkeypatch):
+    monkeypatch.setattr(accounts.secrets, 'randbelow', lambda _: 42)
+    aluno = contexto['student']
+    r = accounts.solicitar_recuperacao(aluno.id, contexto['admin'])
+    assert r['codigo'] == '000042' and 'senha' not in r
     with Session(contexto['engine']) as sessao:
-        registro=sessao.scalar(select(RecuperacaoAcesso))
+        registro = sessao.scalar(select(RecuperacaoAcesso))
         assert registro.codigo_hash != r['codigo']
-    accounts.recuperar_senha(RecuperarSenhaEntrada(codigo=r['codigo'],nova_senha='NovaSenha123'))
+        assert registro.codigo_hash.startswith(accounts.PREFIXO_CODIGO_NUMERICO)
+    dados = RecuperarSenhaEntrada(email=aluno.email, codigo=r['codigo'], nova_senha='NovaSenha123')
+    accounts.recuperar_senha(dados)
     with pytest.raises(HTTPException):
-        accounts.recuperar_senha(RecuperarSenhaEntrada(codigo=r['codigo'],nova_senha='OutraSenha123'))
-    autenticar_usuario(contexto['student'].email,'NovaSenha123')
+        accounts.recuperar_senha(dados)
+    autenticar_usuario(aluno.email, 'NovaSenha123')
+
+
+def test_recuperacao_bloqueia_apos_cinco_erros_e_permite_nova_emissao(contexto, monkeypatch):
+    valores = iter([42, 43])
+    monkeypatch.setattr(accounts.secrets, 'randbelow', lambda _: next(valores))
+    aluno = contexto['student']
+    accounts.solicitar_recuperacao(aluno.id, contexto['admin'])
+    for _ in range(5):
+        with pytest.raises(HTTPException) as erro:
+            accounts.recuperar_senha(RecuperarSenhaEntrada(
+                email=aluno.email, codigo='111111', nova_senha='NovaSenha123'))
+        assert erro.value.status_code == 400
+    with Session(contexto['engine']) as sessao:
+        registro = sessao.scalar(select(RecuperacaoAcesso))
+        assert registro.tentativas_invalidas == 5
+        assert registro.utilizado_em is not None
+    with pytest.raises(HTTPException):
+        accounts.recuperar_senha(RecuperarSenhaEntrada(
+            email=aluno.email, codigo='000042', nova_senha='NovaSenha123'))
+    novo = accounts.solicitar_recuperacao(aluno.id, contexto['admin'])
+    accounts.recuperar_senha(RecuperarSenhaEntrada(
+        email=aluno.email, codigo=novo['codigo'], nova_senha='NovaSenha123'))
+
+
+def test_codigo_numerico_exige_email_da_conta(contexto, monkeypatch):
+    monkeypatch.setattr(accounts.secrets, 'randbelow', lambda _: 42)
+    aluno = contexto['student']
+    r = accounts.solicitar_recuperacao(aluno.id, contexto['admin'])
+    for email in (None, contexto['driver'].email):
+        with pytest.raises(HTTPException) as erro:
+            accounts.recuperar_senha(RecuperarSenhaEntrada(
+                email=email, codigo=r['codigo'], nova_senha='NovaSenha123'))
+        assert erro.value.status_code == 400
+    accounts.recuperar_senha(RecuperarSenhaEntrada(
+        email=aluno.email, codigo=r['codigo'], nova_senha='NovaSenha123'))
 
 
 def test_recuperacao_funcionario_exige_supervisor(contexto):
