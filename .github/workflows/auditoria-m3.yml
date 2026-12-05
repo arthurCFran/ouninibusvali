@@ -20,7 +20,7 @@ jobs:
       - name: Executar testes com cobertura de branches
         working-directory: backend
         env:
-          DATABASE_URL: sqlite+pysqlite:///:memory:
+          DATABASE_URL: 'sqlite+pysqlite:///:memory:'
           JWT_SECRET: chave-exclusiva-para-testes-nunca-em-producao
         run: |
           python -m coverage run --branch --source=routes,services -m pytest -q tests --junitxml=../m3-pytest.xml
