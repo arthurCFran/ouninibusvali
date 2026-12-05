@@ -191,6 +191,7 @@ button:focus-visible { outline: 2px solid #ffcc00; outline-offset: 3px; }
 .relatorio-tabela table { border-collapse:collapse; width:100%; color:#fff; }
 .relatorio-tabela th,.relatorio-tabela td { text-align:left; padding:12px; border-bottom:1px solid #34343a; white-space:nowrap; }
 .relatorio-tabela th { background:#28282e; color:#ffcc00; }
-.codigo-recuperacao { overflow-wrap:anywhere; white-space:pre-wrap; color:#fff; }
+.recuperacao-assistida { align-items: start; }
+.codigo-recuperacao { color: #fff; font-size: 28px; font-variant-numeric: tabular-nums; letter-spacing: 0.16em; margin: 8px 0 12px; }
 
 .botao-ajuda {background:none;border:none;color:#ffcc00;margin-top:12px;cursor:pointer;font-size:13px;}
