@@ -4,7 +4,7 @@
 // Cabecalho: identidade OU; MedidorVagas: proporção real de ocupação.
 
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { cores, ui } from '../styles/design';
 
 export function Cabecalho({ subtitulo, compacto = false }: { subtitulo: string; compacto?: boolean }) {
@@ -38,7 +38,7 @@ export function Etiqueta({ texto, tom = 'amarelo' }: { texto: string; tom?: 'ama
 }
 
 export function Cartao({ children, destaque = false }: { children: ReactNode; destaque?: boolean }) {
-  return <View style={[ui.card, destaque && { borderColor: '#746019' }]}>{children}</View>;
+  return <View style={[ui.card, destaque && { borderColor: '#725D30', backgroundColor: '#202633' }]}>{children}</View>;
 }
 
 export function MedidorVagas({ ocupacao, capacidade }: { ocupacao: number; capacidade: number }) {
@@ -52,10 +52,10 @@ export function MedidorVagas({ ocupacao, capacidade }: { ocupacao: number; capac
 }
 
 export function Vazio({ titulo, detalhe }: { titulo: string; detalhe: string }) {
-  return <View style={[ui.card, { paddingVertical: 35, alignItems: 'center' }]}>
-    <Text style={{ fontSize: 28, color: cores.amarelo }}>◎</Text>
-    <Text style={[ui.valor, { marginTop: 8 }]}>{titulo}</Text>
-    <Text style={[ui.pequeno, { textAlign: 'center', marginTop: 6 }]}>{detalhe}</Text>
+  return <View style={[ui.card, { paddingVertical: 34, paddingHorizontal: 24, alignItems: 'center' }]}>
+    <View style={s.vazioIcone}><Text style={s.vazioSimbolo}>◇</Text></View>
+    <Text style={[ui.valor, { fontSize: 17, marginTop: 14, textAlign: 'center' }]}>{titulo}</Text>
+    <Text style={[ui.pequeno, { textAlign: 'center', marginTop: 7, maxWidth: 260, lineHeight: 21 }]}>{detalhe}</Text>
   </View>;
 }
 
@@ -72,29 +72,41 @@ export function NavegacaoAluno({ atual, selecionar }: { atual: AbaAluno; selecio
   return <View style={s.nav} accessibilityRole="tablist">{itens.map(item =>
     <Pressable key={item.id} onPress={() => selecionar(item.id)} accessibilityRole="tab"
       accessibilityState={{ selected: atual === item.id }} style={s.navItem}>
-      <Text style={[s.navIcone, atual === item.id && { color: cores.amarelo }]}>{item.icone}</Text>
-      <Text style={[s.navTexto, atual === item.id && { color: cores.amarelo }]}>{item.texto}</Text>
+      <View style={[s.navIconeFundo, atual === item.id && s.navSelecionada]}>
+        <Text style={[s.navIcone, atual === item.id && { color: cores.amarelo }]}>{item.icone}</Text>
+      </View>
+      <Text numberOfLines={1} style={[s.navTexto, atual === item.id && s.navTextoAtivo]}>{item.texto}</Text>
     </Pressable>)}</View>;
 }
 
 const s = StyleSheet.create({
-  marca: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 24 },
-  logo: { width: 39, height: 39, borderRadius: 12, backgroundColor: cores.amarelo,
-    alignItems: 'center', justifyContent: 'center' },
-  logoTexto: { fontWeight: '900', color: '#111', fontSize: 16 },
-  nome: { fontWeight: '800', fontSize: 16, color: cores.texto },
-  ponto: { width: 8, height: 8, backgroundColor: cores.verde, borderRadius: 5 },
-  botao: { paddingVertical: 14, paddingHorizontal: 14, backgroundColor: cores.amarelo,
-    borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginTop: 11 },
-  secundario: { backgroundColor: cores.superficie2, borderWidth: 1, borderColor: cores.borda },
-  perigo: { backgroundColor: cores.vermelhoFundo, borderWidth: 1, borderColor: '#80323f' },
+  marca: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 26 },
+  logo: { width: 45, height: 45, borderRadius: 14, backgroundColor: cores.amarelo,
+    alignItems: 'center', justifyContent: 'center', elevation: 2 },
+  logoTexto: { fontWeight: '900', color: '#17202E', fontSize: 17 },
+  nome: { fontWeight: '800', fontSize: 18, letterSpacing: -0.5, color: cores.texto },
+  ponto: { width: 8, height: 8, backgroundColor: cores.verde, borderRadius: 5,
+    borderWidth: 2, borderColor: '#1C5246' },
+  botao: { minHeight: 48, paddingVertical: 13, paddingHorizontal: 16, backgroundColor: cores.amarelo,
+    borderRadius: 13, alignItems: 'center', justifyContent: 'center', marginTop: 12, elevation: 1 },
+  secundario: { backgroundColor: cores.superficie2, borderWidth: 1, borderColor: cores.bordaSuave, elevation: 0 },
+  perigo: { backgroundColor: cores.vermelhoFundo, borderWidth: 1, borderColor: '#63404B', elevation: 0 },
   verde: { backgroundColor: cores.verde },
-  botaoTexto: { color: cores.fundo, fontWeight: '800', textAlign: 'center', fontSize: 13 },
-  etiqueta: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, alignSelf: 'flex-start' },
-  etiquetaTexto: { fontWeight: '800', fontSize: 11 },
-  nav: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: '#17171b',
-    borderTopWidth: 1, borderTopColor: cores.borda, paddingTop: 11, paddingBottom: 22 },
-  navItem: { alignItems: 'center', flex: 1 },
-  navIcone: { color: '#777783', fontSize: 22, fontWeight: '700', height: 28 },
-  navTexto: { color: '#91919b', fontSize: 10, fontWeight: '700' },
+  botaoTexto: { color: '#151B25', fontWeight: '800', textAlign: 'center', fontSize: 14 },
+  etiqueta: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 9, alignSelf: 'flex-start' },
+  etiquetaTexto: { fontWeight: '800', letterSpacing: 0.25, fontSize: 10 },
+  vazioIcone: { width: 54, height: 54, borderRadius: 18, backgroundColor: cores.azulFundo,
+    alignItems: 'center', justifyContent: 'center' },
+  vazioSimbolo: { fontSize: 29, color: cores.azul, lineHeight: 36, includeFontPadding: false },
+  nav: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: '#141B27',
+    borderTopWidth: 1, borderTopColor: cores.bordaSuave, paddingTop: 10,
+    paddingBottom: Platform.OS === 'android' ? 35 : 23, paddingHorizontal: 7 },
+  navItem: { alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: 60, gap: 4 },
+  navIconeFundo: { minWidth: 44, height: 33, paddingHorizontal: 10,
+    borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  navSelecionada: { backgroundColor: cores.amareloEscuro },
+  navIcone: { color: '#91A0B3', fontSize: 23, lineHeight: 29, includeFontPadding: false,
+    textAlign: 'center', fontWeight: '700' },
+  navTexto: { color: '#A5B2C3', fontSize: 10, fontWeight: '700', includeFontPadding: false },
+  navTextoAtivo: { color: cores.amarelo, fontWeight: '800' },
 });
