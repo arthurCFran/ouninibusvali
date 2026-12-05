@@ -306,3 +306,10 @@ button:disabled { opacity: .54; }
 /* Ações de aprovação preservam o significado semântico verde. */
 .botao-aprovar { background: var(--ou-green); color: #132b25; box-shadow: 0 9px 24px rgba(68,212,163,.1); }
 .botao-aprovar:hover { background: #79e7bd; box-shadow: 0 12px 26px rgba(68,212,163,.15); }
+
+/* Checkboxes e seleções devem manter tamanho nativo, nunca herdar altura de inputs textuais. */
+.gestao-form input[type="checkbox"], .grade-linha input[type="checkbox"] {
+  width: 18px; height: 18px; min-height: 18px; max-width: 18px;
+  flex: 0 0 auto; padding: 0; border-radius: 5px; box-shadow: none;
+  accent-color: var(--ou-yellow);
+}
