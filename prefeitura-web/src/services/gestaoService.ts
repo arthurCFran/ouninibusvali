@@ -36,7 +36,7 @@ export async function apiGestao<T>(token: string, caminho: string, method = 'GET
     headers: { Authorization: `Bearer ${token}`, ...(dados ? { 'Content-Type': 'application/json' } : {}) },
     ...(dados ? { body: JSON.stringify(dados) } : {}),
   })
-  if (!resposta.ok) throw new Error(await detalheHttp(resposta, `Falha na operação (${resposta.status}).`))
+  if (!resposta.ok) throw new Error(await detalheHttp(resposta, 'Não foi possível concluir a operação. Confira os dados e tente novamente.'))
   return resposta.json() as Promise<T>
 }
 

@@ -11,7 +11,7 @@ export async function autenticar(email: string, senha: string) {
   });
   if (!resposta.ok) throw new Error(await mensagemErro(resposta));
   const dados: unknown = await resposta.json();
-  if (!sessaoValida(dados)) throw new Error('A API retornou dados de login inesperados.');
+  if (!sessaoValida(dados)) throw new Error('Não foi possível entrar agora. Tente novamente.');
   return dados;
 }
 
@@ -24,6 +24,6 @@ export async function consultarUsuario(token: string) {
   }
   if (!resposta.ok) throw new Error(await mensagemErro(resposta));
   const dados: unknown = await resposta.json();
-  if (!usuarioValido(dados)) throw new Error('A API retornou dados de usuário inesperados.');
+  if (!usuarioValido(dados)) throw new Error('Não foi possível carregar sua conta. Tente novamente.');
   return dados;
 }

@@ -35,7 +35,7 @@ export function AvisosPage({ token, onVoltar }: { token: string; onVoltar: () =>
   return <>
     <button className="voltar" onClick={onVoltar}>← Voltar ao painel</button>
     <span className="etiqueta">COMUNICAÇÃO</span><h1>Avisos aos passageiros</h1>
-    <p>Mensagens internas consultadas pelo aplicativo; não enviam notificações push.</p>
+    <p>Publique comunicados para estudantes, motoristas e agentes.</p>
     {erro && <p className="alerta erro">{erro}</p>}{ok && <p className="alerta sucesso">{ok}</p>}
     <form className="gestao-form" onSubmit={e => void publicar(e)}>
       <label>Título<input minLength={3} maxLength={150} required value={titulo} onChange={e => setTitulo(e.target.value)}/></label>
@@ -43,7 +43,7 @@ export function AvisosPage({ token, onVoltar }: { token: string; onVoltar: () =>
       <label>Público<select value={publico} onChange={e => setPublico(e.target.value)}>
         <option value="todos">Todos</option><option value="aluno">Estudantes</option>
         <option value="motorista">Motoristas</option><option value="agente">Agentes</option></select></label>
-      <label>ID de destinatário (opcional, para aviso individual)
+      <label>Número do cadastro do destinatário (opcional)
         <input type="number" min={1} value={destinatario} onChange={e => setDestinatario(e.target.value)} placeholder="Em branco para todo o público"/></label>
       <button className="salvar-gestao" disabled={ocupado}>{ocupado ? 'Publicando...' : 'Publicar aviso'}</button>
     </form>

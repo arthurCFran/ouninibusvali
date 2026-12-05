@@ -47,7 +47,7 @@ export function ContaPage({ token, onVoltar, onSenhaAlterada, obrigatoria = fals
     {!obrigatoria && <section className="gestao-form">
       <h2>Recuperação assistida</h2>
       <p>Identifique o titular presencialmente. O código vale 20 minutos e só pode ser utilizado uma vez.</p>
-      <label>ID do usuário<input type="number" min="1" value={usuarioId} onChange={e => setUsuarioId(e.target.value)}/></label>
+      <label>Número do cadastro do usuário<input type="number" min="1" value={usuarioId} onChange={e => setUsuarioId(e.target.value)}/></label>
       <button className="salvar-gestao" type="button" disabled={ocupado || !usuarioId} onClick={() => void gerarCodigo()}>Gerar código de recuperação</button>
       {codigo && <div className="alerta sucesso"><strong>Exiba apenas ao titular:</strong><pre className="codigo-recuperacao">{codigo}</pre>
         <button type="button" onClick={() => setCodigo('')}>Apagar da tela</button></div>}

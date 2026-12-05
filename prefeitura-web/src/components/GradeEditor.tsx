@@ -59,7 +59,7 @@ export function GradeEditor({aluno,token,onFechar}: {aluno: Usuario;token: strin
             <input type="checkbox" disabled={ocupado} checked={marcado} onChange={()=>alternar(i,t.id)}/>
             <span>{marcado?'Autorizado':'Sem aula'}</span></label>})}</div>)}
     </div>
-    <p className="grade-observacao">O aluno apenas consulta esta grade. Sem integração externa com a UNIVALI ou prefeitura.</p>
+    <p className="grade-observacao">O estudante poderá consultar os dias e turnos autorizados nesta grade.</p>
     <button type="button" className="salvar-gestao" disabled={ocupado} onClick={()=>void salvarGrade()}>
       {ocupado?'Aguarde...':'Salvar grade do estudante'}</button>
   </section>

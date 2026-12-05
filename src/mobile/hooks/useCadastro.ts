@@ -90,8 +90,8 @@ export function useCadastro() {
       setArquivo(null); setConcluido(true);
     } catch (erro) {
       const detalhe = erro instanceof Error
-        ? erro.name === 'AbortError' ? 'A conexão demorou demais. Confira a API.' : erro.message
-        : 'Falha de comunicação com a API.';
+        ? erro.name === 'AbortError' ? 'A conexão demorou demais. Tente novamente.' : erro.message
+        : 'Não foi possível concluir a solicitação. Tente novamente.';
       const orientacao = cadastroSalvo
         ? '\n\nA conta foi criada. Você pode tentar enviar o PDF novamente.'
         : etapa === 'cadastro' && !apenasDocumento

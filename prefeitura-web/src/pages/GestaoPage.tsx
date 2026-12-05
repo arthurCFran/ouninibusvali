@@ -16,6 +16,16 @@ type Props = { token: string; pagina: Pagina; supervisor: boolean; onVoltar: () 
 
 const funcionariosPagina = (pagina: Pagina) => pagina === 'motoristas' || pagina === 'agentes'
 
+// Textos de orientação para o funcionário, sem detalhes de implementação.
+const descricoes: Record<string, string> = {
+  motoristas: 'Cadastre motoristas e gerencie seus acessos.',
+  agentes: 'Gerencie os agentes autorizados da prefeitura.',
+  rotas: 'Organize os trajetos e seus pontos de coleta.',
+  onibus: 'Cadastre veículos e confira suas capacidades.',
+  viagens: 'Defina horários, veículos e motoristas das viagens.',
+  excecoes: 'Analise pedidos de transporte fora da programação habitual.',
+}
+
 const nomes: Record<string, string> = {
   motoristas: 'Motoristas', agentes: 'Agentes da prefeitura', rotas: 'Rotas',
   onibus: 'Ônibus', viagens: 'Viagens', excecoes: 'Solicitações extraordinárias',
@@ -76,9 +86,25 @@ export function GestaoPage({ token, pagina, supervisor, onVoltar }: Props) {
   useEffect(() => { void carregar() /* Atualiza ao entrar na área. */ }, [pagina, token])
   useEffect(() => () => { if (pdf) URL.revokeObjectURL(pdf) }, [pdf])
 
+  // Conferência local para orientar o usuário antes da validação no servidor.
+  function cpfValido(numero: string): boolean {
+    if (!/^\d{11}$/.test(numero) || /^(\d)\1{10}$/.test(numero)) return false
+    const digitos = numero.split('').map(Number)
+    for (let indice = 9; indice <= 10; indice++) {
+      const peso = indice + 1
+      const soma = digitos.slice(0, indice).reduce((total, digito, i) => total + digito * (peso - i), 0)
+      const verificador = (soma * 10) % 11
+      if ((verificador === 10 ? 0 : verificador) !== digitos[indice]) return false
+    }
+    return true
+  }
+
   async function salvar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault(); setErro(''); setMensagem(''); setSalvando(true)
     try {
+      if (funcionariosPagina(pagina) && editandoId === null && !cpfValido(cpf)) {
+        throw new Error('CPF inválido. Confira os 11 dígitos informados.')
+      }
       let dados: object = {}
       if (pagina === 'motoristas' || pagina === 'agentes') {
         dados = editandoId !== null
@@ -179,7 +205,7 @@ export function GestaoPage({ token, pagina, supervisor, onVoltar }: Props) {
     <button type="button" className="voltar" onClick={onVoltar}>← Voltar ao painel</button>
     <div className="titulo-secao">
       <div><span className="etiqueta">Gestão do transporte</span><h1>{nomes[pagina]}</h1>
-        <p>Informações sincronizadas com o PostgreSQL.</p></div>
+        <p>{descricoes[pagina]}</p></div>
       <button className="botao-atualizar" onClick={() => void carregar()} disabled={carregando}>Atualizar</button>
     </div>
     {erro && <p className="alerta erro" role="alert">{erro}</p>}
@@ -190,7 +216,7 @@ export function GestaoPage({ token, pagina, supervisor, onVoltar }: Props) {
         <label>Nome completo<input required minLength={3} value={nome} onChange={e => setNome(e.target.value)}/></label>
         <label>E-mail<input required type="email" value={email} onChange={e => setEmail(e.target.value)}/></label>
         {editandoId === null && <label>CPF (11 dígitos)<input required inputMode="numeric" pattern="[0-9]{11}" maxLength={11} value={cpf} onChange={e => setCpf(e.target.value.replace(/\D/g,''))}/></label>}
-        <label>Matrícula funcional<input required value={matricula} onChange={e => setMatricula(e.target.value)}/></label>
+        <label>Matrícula funcional<input required maxLength={30} value={matricula} onChange={e => setMatricula(e.target.value)}/></label>
         {editandoId === null && <label>Senha temporária<input required type="password" minLength={8} maxLength={72} autoComplete="new-password" value={senha} onChange={e => setSenha(e.target.value)}/></label>}
       </>}
       {pagina === 'rotas' && <>

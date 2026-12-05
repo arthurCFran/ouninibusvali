@@ -26,11 +26,11 @@ export async function mensagemErro(resposta: RespostaAPI): Promise<string> {
   switch (resposta.status) {
     case 401: return 'E-mail ou senha incorretos.';
     case 403: return 'Você não tem permissão para executar esta operação.';
-    case 404: return 'Usuário ou rota não encontrado na API.';
-    case 405: return 'A API não disponibiliza a operação solicitada.';
+    case 404: return 'O registro solicitado não foi encontrado.';
+    case 405: return 'Esta ação não está disponível no momento.';
     case 409: return 'E-mail, CPF ou matrícula acadêmica já cadastrado.';
     case 413: return 'O PDF deve ter no máximo 5 MB.';
     case 422: return 'Confira o nome, e-mail, CPF, matrícula e senha informados.';
-    default: return `A API não concluiu a operação (${resposta.status}).`;
+    default: return 'Não foi possível concluir a solicitação. Tente novamente.';
   }
 }
