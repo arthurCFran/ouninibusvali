@@ -31,7 +31,7 @@ export function LoginPage({ erro, carregando, onEntrar }: Props) {
     try {
       const resposta = await requisitar('/auth/recuperar-senha', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({codigo: codigo.trim(), nova_senha: nova}),
+        body: JSON.stringify({email: email.trim(), codigo, nova_senha: nova}),
       })
       if (!resposta.ok) throw new Error(await detalheHttp(resposta, 'Código inválido ou expirado.'))
       setCodigo(''); setNova(''); setRecuperando(false)
@@ -48,7 +48,8 @@ export function LoginPage({ erro, carregando, onEntrar }: Props) {
         <p>Entre com suas credenciais de agente.</p>
         {recuperando ? <form onSubmit={e => void concluirRecuperacao(e)}>
           <p>Obtenha um código temporário com a prefeitura após confirmação de identidade.</p>
-          <label>Código temporário<input required minLength={32} value={codigo} onChange={e => setCodigo(e.target.value)}/></label>
+          <label>E-mail da conta<input required type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)}/></label>
+          <label>Código de 6 dígitos<input required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={codigo} onChange={e => setCodigo(e.target.value.replace(/[^0-9]/g, ''))}/></label>
           <label>Nova senha<input required type="password" minLength={8} maxLength={72} value={nova} onChange={e => setNova(e.target.value)}/></label>
           {erroRecuperacao && <p className="erro" role="alert">{erroRecuperacao}</p>}
           <button type="submit">Redefinir senha</button>
