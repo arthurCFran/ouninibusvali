@@ -1,0 +1,53 @@
+# Gera um APK de teste diretamente do GitHub, sem acesso a credenciais do Expo.
+# O binário gerado é para homologação; não substitui a assinatura de produção da Play Store.
+name: OUninibusvali - APK Android de teste
+on:
+  push:
+    branches:
+      - build/apk-android
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Compilar Android e anexar APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI: '1'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - name: Obter codigo
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Preparar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Instalar dependencias exatas
+        run: npm ci --no-audit --no-fund
+      - name: Conferir TypeScript
+        run: npx tsc --noEmit
+      - name: Gerar projeto Android nativo
+        run: npx expo prebuild --platform android --non-interactive --clean
+      - name: Compilar APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease --no-daemon --stacktrace
+      - name: Publicar APK de teste
+        uses: actions/upload-artifact@v4
+        with:
+          name: OUninibusvali-Android-APK-teste
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 7
